@@ -179,21 +179,35 @@ def make_simulated_data(scenario="drift", seed=cfg.SEED, save=True):
 
 def load_raw_data(raw_dir=cfg.RAW_DIR):
     """Read the csv files saved by refinitiv_loader.py."""
+    for f in ["firms.csv", "cds.csv", "eua.csv"]:
+        if not (raw_dir / f).exists():
+            raise FileNotFoundError(f"{raw_dir / f} is missing. Run: python main.py "
+                                    "--source real --download")
     firms = pd.read_csv(raw_dir / "firms.csv")
     cds = pd.read_csv(raw_dir / "cds.csv", parse_dates=["date"])
     eua = pd.read_csv(raw_dir / "eua.csv", parse_dates=["date"])
-    if "n_contrib" not in cds.columns:
-        cds["n_contrib"] = 10          # unknown: treat every quote as real
     if "cycle" not in eua.columns:
         eua["cycle"] = 0.0
-    # monthly frequency, last observation of each month
-    cds = (cds.set_index("date").groupby(["issuer_id", "tenor"])
-              .resample("ME").last().drop(columns=["issuer_id", "tenor"])
-              .reset_index().dropna(subset=["spread_bp"]))
-    eua = eua.set_index("date").resample("ME").last().reset_index()
+
+    # daily -> monthly (last quote of the month). Liquidity proxy: number of
+    # distinct daily quotes in the month. A 10y quote that never moves is most
+    # likely filled by the provider, like the "< 3 dealers" case of the simulation.
+    cds["date"] = cds["date"] + pd.offsets.MonthEnd(0)
+    g = cds.sort_values("date").groupby(["issuer_id", "tenor", "date"])["spread_bp"]
+    monthly = g.last().to_frame()
+    if "n_contrib" in cds.columns:
+        monthly["n_contrib"] = cds.groupby(["issuer_id", "tenor", "date"])["n_contrib"].last()
+    else:
+        monthly["n_contrib"] = g.nunique()
+    cds = monthly.reset_index().dropna(subset=["spread_bp"])
+    eua["date"] = eua["date"] + pd.offsets.MonthEnd(0)
+    eua = eua.groupby("date").last().reset_index()
     lev_panel = None
     if (raw_dir / "leverage_monthly.csv").exists():
         lev_panel = pd.read_csv(raw_dir / "leverage_monthly.csv", parse_dates=["date"])
+        lev_panel["date"] = lev_panel["date"] + pd.offsets.MonthEnd(0)
+    # keep only firms that have CDS quotes
+    firms = firms[firms["issuer_id"].isin(cds["issuer_id"].unique())]
     return firms, cds, eua, lev_panel
 
 
@@ -272,16 +286,18 @@ def match_pairs(cs, n_groups=3):
     """Within each sector, match every high-carbon firm (top third of CI in its
     sector) to the closest low-carbon firm (bottom third) on leverage, size,
     rating and volatility. Nearest neighbour with replacement."""
-    controls = ["leverage", "log_size", "rating_num", "asset_vol"]
+    controls = [c for c in ["leverage", "log_size", "rating_num", "asset_vol"]
+                if c in cs and cs[c].notna().all() and cs[c].std() > 0]
     z = cs.copy()
     for c in controls:
         z[c + "_z"] = (z[c] - z[c].mean()) / z[c].std()
     zc = [c + "_z" for c in controls]
     pairs = []
     for sec, g in z.groupby("sector"):
-        if len(g) < 2 * n_groups:
+        # need enough firms and some carbon spread inside the sector
+        if len(g) < 2 * n_groups or g["carbon_intensity"].nunique() < n_groups:
             continue
-        q = pd.qcut(g["carbon_intensity"], n_groups, labels=False)
+        q = pd.qcut(g["carbon_intensity"].rank(method="first"), n_groups, labels=False)
         high, low = g[q == n_groups - 1], g[q == 0]
         for _, h in high.iterrows():
             dist = ((low[zc] - h[zc]) ** 2).sum(axis=1)

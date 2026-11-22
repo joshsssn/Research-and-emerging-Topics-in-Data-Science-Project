@@ -1,10 +1,14 @@
 """Single entry point. Runs the whole analysis and writes every figure and
 table used in the paper and the slides.
 
-    python main.py                      # simulated data (default)
-    python main.py --source refinitiv   # real data already in data/raw/
-    python main.py --source refinitiv --download   # download first (needs .env)
-    python main.py --fast               # skip the power analysis
+    python main.py                          # simulated data (default)
+    python main.py --source real --download # download free data + Refinitiv CDS, then run
+    python main.py --source real            # rerun on data already in data/raw/
+    python main.py --free-only              # only download the free data (no key needed)
+    python main.py --fast                   # skip the power analysis
+
+Simulated results go to outputs/ (used by the paper and the slides).
+Real data results go to outputs/real/.
 """
 import argparse
 import json
@@ -67,9 +71,19 @@ def get_data(source, scenario, download):
     if source == "simulated":
         return dp.make_simulated_data(scenario)
     if download:
-        from src import refinitiv_loader
-        refinitiv_loader.download_all()
+        download_real(with_cds=True)
     return dp.load_raw_data()
+
+
+def download_real(with_cds=True):
+    """Free data first (EEX, EUTL, Yahoo), then the CDS curves (Refinitiv)."""
+    from src import free_data_loader
+    print("[0] Downloading free data")
+    free_data_loader.download_all()
+    if with_cds:
+        from src import refinitiv_loader
+        print("[0] Downloading CDS curves from Refinitiv")
+        refinitiv_loader.download_cds()
 
 
 def step_empirics(firms, cds, eua, lev_panel, label):
@@ -103,11 +117,21 @@ def step_empirics(firms, cds, eua, lev_panel, label):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", choices=["simulated", "refinitiv"], default="simulated")
+    parser.add_argument("--source", choices=["simulated", "real"], default="simulated")
+    parser.add_argument("--free-only", action="store_true",
+                        help="only download the free data and stop")
     parser.add_argument("--download", action="store_true",
                         help="download from Refinitiv before running")
     parser.add_argument("--fast", action="store_true", help="skip the power analysis")
     args = parser.parse_args()
+
+    if args.free_only:
+        download_real(with_cds=False)
+        return
+    if args.source == "real":
+        # keep the simulated results of the paper untouched
+        cfg.FIG_DIR = cfg.ROOT / "outputs" / "real" / "figures"
+        cfg.TAB_DIR = cfg.ROOT / "outputs" / "real" / "tables"
 
     cfg.TAB_DIR.mkdir(parents=True, exist_ok=True)
     cfg.FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -122,8 +146,8 @@ def main():
             data = get_data("simulated", scen, False)
             results[scen.capitalize()] = step_empirics(*data, label=scen)
     else:
-        data = get_data("refinitiv", None, args.download)
-        results["Data"] = step_empirics(*data, label="refinitiv")
+        data = get_data("real", None, args.download)
+        results["Data"] = step_empirics(*data, label="real")
 
     print("\n[3] Tables and figures")
     cols = list(results)
@@ -132,7 +156,7 @@ def main():
     cs_tab[f"{first}, all 10y"] = results[first]["cs_all"]
     an.write_cross_section_tex(cs_tab, cfg.TAB_DIR / "tab_cross_section.tex")
     an.write_panel_tex({c: results[c]["panel"] for c in cols}, cfg.TAB_DIR / "tab_panel.tex")
-    if args.source == "simulated":
+    if True:
         viz.fig_coef_by_tenor({c: results[c]["tenors"] for c in cols},
                               {c: results[c]["matched"] for c in cols})
     viz.fig_eua(results[first]["eua"])
@@ -166,10 +190,11 @@ def main():
             "n_pairs": results[c]["matched"].attrs["n_pairs"],
         } for c in cols},
     }
-    with open(cfg.ROOT / "outputs" / "summary.json", "w") as f:
+    with open(cfg.TAB_DIR.parent / "summary.json", "w") as f:
         json.dump(summary, f, indent=2, default=float)
-    copy_to_latex()
-    print("\nDone. Figures in outputs/figures, tables in outputs/tables.")
+    if args.source == "simulated":
+        copy_to_latex()
+    print(f"\nDone. Figures in {cfg.FIG_DIR}, tables in {cfg.TAB_DIR}.")
 
 
 def copy_to_latex():

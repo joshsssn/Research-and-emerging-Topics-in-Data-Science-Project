@@ -92,15 +92,16 @@ def fig_coef_by_tenor(tenor_res, matched_res):
     """Empirical signature on the simulated panels: regression coefficient by
     tenor (left) and matched pairs difference by tenor (right)."""
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), sharex=True)
-    for scen, col, mk, dx in [("Drift", BLUE, "o", -0.12), ("Jump", ORANGE, "s", 0.12)]:
+    styles = [(BLUE, "o", -0.12), (ORANGE, "s", 0.12)]
+    for scen, (col, mk, dx) in zip(tenor_res, styles):
         r = tenor_res[scen]
         ax[0].errorbar(r["tenor"] + dx, r["beta"], yerr=1.96 * r["se"], color=col,
-                       marker=mk, capsize=3, lw=2, label=f"{scen} world")
+                       marker=mk, capsize=3, lw=2, label=scen if scen == "Data" else f"{scen} world")
         m = matched_res[scen]
         m = m[m["var"].str.match(r"d_s[0-9]+$")]
         ten = [int(v[3:]) for v in m["var"]]
         ax[1].errorbar(np.array(ten) + dx, m["mean"], yerr=1.96 * m["se"], color=col, marker=mk,
-                       capsize=3, lw=2, label=f"{scen} world")
+                       capsize=3, lw=2)
     ax[0].set(xlabel="Maturity (years)", ylabel="bp per +100 tCO2/EUR m",
               title="(a) Carbon coefficient by tenor (eq. 5)", xticks=cfg.TENORS)
     ax[1].set(xlabel="Maturity (years)", ylabel="High minus low, matched (bp)",

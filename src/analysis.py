@@ -11,19 +11,31 @@ from src import data_processing as dp
 CONTROLS = "leverage + log_size + asset_vol + rating_num + C(sector)"
 
 
+def available_controls(cs, with_sector=True):
+    """Controls that exist in the data (no free source for ratings, so
+    rating_num is dropped on real data when it is empty)."""
+    cols = [c for c in ["leverage", "log_size", "asset_vol", "rating_num"]
+            if c in cs and cs[c].notna().all() and cs[c].std() > 0]
+    if with_sector:
+        cols.append("C(sector)")
+    return " + ".join(cols)
+
+
 # ---------------------------------------------------------------------------
 # Cross-section
 # ---------------------------------------------------------------------------
 
-def ols_ci(cs, y, controls=CONTROLS):
+def ols_ci(cs, y, controls=None):
     """OLS of y on carbon intensity + controls + sector FE, robust SE."""
+    if controls is None:
+        controls = available_controls(cs)
     fit = smf.ols(f"{y} ~ ci100 + {controls}", data=cs).fit(cov_type="HC1")
     return {"y": y, "beta": fit.params["ci100"], "se": fit.bse["ci100"],
             "t": fit.tvalues["ci100"], "p_one_sided": 1 - norm.cdf(fit.tvalues["ci100"]),
             "r2": fit.rsquared, "n": int(fit.nobs), "mean_y": cs[y].mean()}
 
 
-def relative_effects(cs, controls=CONTROLS):
+def relative_effects(cs, controls=None):
     """Effect of +100 tCO2/EUR m as a % of the slope and of the level of a
     'clean' firm (bottom third of carbon intensity), like in Table 1.
     The model predicts slope % >> level %."""
@@ -56,7 +68,7 @@ def cross_section_table(cs):
     out = {
         "slope": ols_ci(cs, "slope"),
         "level": ols_ci(cs, "level"),
-        "slope_nofe": ols_ci(cs, "slope", "leverage + log_size + asset_vol + rating_num"),
+        "slope_nofe": ols_ci(cs, "slope", available_controls(cs, with_sector=False)),
     }
     out["boot"] = bootstrap_ratio(cs)
     return out
