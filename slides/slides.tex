@@ -1,0 +1,238 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,light]{FiraSans}
+\usepackage{FiraMono}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[most]{tcolorbox}
+\graphicspath{{figures/}}
+
+% colors shared with the figures
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{cdark}{HTML}{1D2733}
+\definecolor{cgray}{HTML}{52514E}
+\definecolor{clight}{HTML}{F4F3EF}
+\setbeamercolor{frametitle}{bg=cdark,fg=white}
+\setbeamercolor{progress bar}{fg=corange,bg=cdark!30}
+\setbeamercolor{title separator}{fg=corange}
+\setbeamercolor{alerted text}{fg=corange}
+\setbeamercolor{normal text}{fg=cdark,bg=white}
+\setbeamercolor{block title}{bg=cblue!15,fg=cdark}
+\setbeamercolor{block body}{bg=clight}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+\newtcolorbox{card}[2][]{enhanced,colback=clight,colframe=#2,boxrule=0pt,
+  leftrule=3pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,before upper=\raggedright,#1}
+\newcommand{\bignum}[2]{{\color{#1}\fontsize{26}{28}\selectfont\bfseries #2}}
+
+\title{Does the Credit Market Price Transition Risk at the Wrong Maturity?}
+\subtitle{A slope signal for carbon risk in CDS curves}
+\author{Josh Soussan \quad Edouard Souied \quad Nicolas Salapete \quad Rapha\"el Hazan}
+\institute{CentraleSup\'elec - ESSEC \quad|\quad Role: Quant Researcher}
+\date{November 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\maketitle
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{The problem: everybody watches the 5y point}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\begin{card}{cgray}
+Papers and desks measure carbon risk on the \textbf{5y CDS} or a \textbf{1y distance to default}.
+\end{card}
+\begin{card}{corange}
+But transition risk is \textbf{slow}: the carbon price is low today and rising. The cost is small next year and large in 10 years.
+\end{card}
+\begin{card}{cblue}
+So it should show up in the \textbf{slope} of the curve, not mainly in its 5y level.
+\end{card}
+\end{column}
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig1_term_structure.pdf}\\[2pt]
+{\scriptsize\color{cgray} Two firms with the same leverage and volatility, only carbon differs.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{Our model: Merton with a rising carbon drain}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+Assets lose a drain that grows with the carbon price:
+\[
+\delta(t)=\frac{P_c(t)\,E\,(1-\rho)}{V},\qquad P_c(t)=P_0e^{gt}
+\]
+\[
+DD(T)=\frac{\ln(V_0/D)+\big(r-\bar\delta(T)-\tfrac12\sigma^2\big)T}{\sigma\sqrt T}
+\]
+\small $\bar\delta(T)$ is the average drain up to $T$: it grows with maturity, so carbon \alert{bends} the curve instead of shifting it.
+
+\vspace{4pt}
+{\scriptsize\color{cgray} Calibration: $V_0/D=2.5$, $\sigma=26\%$, $P_0=80$ EUR/t, $g=7.5\%$, $\rho=0.4$.}
+\end{column}
+\begin{column}{0.4\textwidth}
+\begin{card}{corange}
+\centering 5y level\\ \bignum{corange}{+21\%}
+\end{card}
+\begin{card}{cblue}
+\centering 5--10y slope\\ \bignum{cblue}{+80\%}
+\end{card}
+\centering\small Same firm, high vs low carbon.\\ The slope effect is \textbf{3.7$\times$} larger, for any $\rho\in[0,0.8]$.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{Key insight: the 5y point cannot tell the story}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=\textwidth]{fig2_drift_vs_jump.pdf}
+\end{column}
+\begin{column}{0.43\textwidth}
+\begin{card}{cblue}
+\textbf{Drift world}: slow drain.\\ 5y level $+21\%$, slope \textbf{$+80\%$}.
+\end{card}
+\begin{card}{corange}
+\textbf{Jump world}: regulatory shock within 3 years.\\ 5y level $+21\%$, slope \textbf{$-60\%$}.
+\end{card}
+\small Same 5y effect, opposite slopes. This explains why the literature disagrees (Ugolini et al.\ 2024 vs Blasberg et al.\ 2024): \alert{only the slope says which world we are in}.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}{Test design}
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle,rounded corners=3pt,fill=clight,draw=none,
+    minimum width=3.3cm,minimum height=1.55cm,align=center,font=\small},
+  head/.style={font=\small\bfseries},
+  arr/.style={-{Latex[length=2.5mm]},thick,cgray}]
+\node[box] (d) {Refinitiv\\CDS 1-10y, EUA,\\Scope 1+2, financials};
+\node[box,right=0.6cm of d] (c) {\textbf{Cross-section}\\slope on CI,\\sector FE + controls};
+\node[box,right=0.6cm of c] (p) {\textbf{Placebo}\\same on 5y level:\\relative effect smaller};
+\node[box,right=0.6cm of p] (e) {\textbf{Panel}\\$\Delta$slope on\\CI $\times$ EUA surprise};
+\draw[arr] (d) -- (c); \draw[arr] (c) -- (p); \draw[arr] (p) -- (e);
+\node[box,below=0.5cm of c,fill=cblue!12] (m) {\textbf{Matched pairs}\\same sector, close\\financials, far CI};
+\node[box,below=0.5cm of p,fill=corange!12] (l) {\textbf{Liquidity filter}\\drop 10y quotes\\filled by provider};
+\node[box,below=0.5cm of e,fill=cblue!12] (s) {\textbf{EUA surprise}\\residual of a gas +\\lag forecast model};
+\node[box,below=0.5cm of d,fill=corange!12] (sim) {\textbf{Simulation}\\200 issuers, 72 months,\\known truth};
+\end{tikzpicture}
+
+\vspace{8pt}
+\small We first run everything on two simulated panels (drift and jump) where we know the answer.\\ Then the same code runs on Refinitiv with \texttt{python main.py -{}-source refinitiv}.
+\end{frame}
+
+% ---------------------------------------------------------------- 6
+\begin{frame}{Validation: the test finds the right world}
+\begin{columns}[c]
+\begin{column}{0.62\textwidth}
+\includegraphics[width=\textwidth]{fig4_coef_by_tenor.pdf}
+\end{column}
+\begin{column}{0.36\textwidth}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+bp per 100 tCO$_2$/EURm & Drift & Jump\\
+\midrule
+Slope 5-10y & \textcolor{cblue}{\textbf{+4.8}} & \textcolor{corange}{\textbf{-2.9}}\\
+5y level & +5.8 & +7.8\\
+$\Delta$slope, EUA surprise & +0.65 & -0.01\\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\begin{card}{cdark}
+\small The 5y level says ``carbon is priced'' in both worlds. The slope recovers the \textbf{sign} of the mechanism ($t=4.4$ and $t=-2.7$).
+\end{card}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 7
+\begin{frame}{What matters when we go to real data}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{card}{corange}
+\textbf{Illiquid 10y quotes hide the signal.}\\ Keeping provider-filled quotes cuts the slope coefficient from 4.8 to 3.1 bp. Filter them.
+\end{card}
+\begin{card}{cblue}
+\textbf{Raw EUA moves are polluted.}\\ The cycle moves EUA and heavy industry together: raw changes give 0.49 instead of 0.65 ($-25\%$). Use surprises.
+\end{card}
+\begin{card}{cgray}
+\textbf{Carbon is a sector story.}\\ Without sector FE the slope effect is inflated by 13\%.
+\end{card}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=0.95\textwidth]{fig6_power.pdf}\\
+{\small 80\% power with \textbf{90 to 150 issuers}:\\ iTraxx Main + Crossover is enough.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 8
+\begin{frame}{Value proposition for a quant researcher}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\begin{card}[height=4.3cm]{cblue}
+\textbf{A new signal}\\[3pt]
+\small Carbon $\times$ curve slope is a factor nobody prices on the 5y. If markets are in the drift world but under-react at the illiquid long end, \alert{high-carbon steepeners} carry a premium.
+\end{card}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{card}[height=4.3cm]{corange}
+\textbf{A falsifiable test}\\[3pt]
+\small A signed prediction made before seeing data, with a built-in placebo. The sign of the slope says if desks expect a slow drain or a shock, which drives hedging horizon and stress tests (NGFS).
+\end{card}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{card}[height=4.3cm]{cdark}
+\textbf{A ready pipeline}\\[3pt]
+\small One command from Refinitiv to results. Modular code (model, data, analysis, figures), power analysis to size the universe, and every number reproducible from a fixed seed.
+\end{card}
+\end{column}
+\end{columns}
+\vspace{10pt}
+\begin{card}{corange}
+\centering In one sentence: we turn a structural credit model into a \textbf{testable, and possibly tradable, carbon factor on the CDS curve}.
+\end{card}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
+\begin{frame}{Next steps and takeaways}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Roadmap}
+\begin{enumerate}\small
+\item Run on Refinitiv: 150-200 EU issuers, 2019-2024.
+\item Add Markit dealer depth for the 10y filter.
+\item Swap CI for EU ETS installation-level emissions.
+\item Event windows around EU legislative dates.
+\item Backtest a carbon-slope curve trade.
+\end{enumerate}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Takeaways}
+\small
+\begin{itemize}
+\item Transition risk should live in the \textbf{slope}, not the 5y level.
+\item Drift and jump give the same 5y effect but \textbf{opposite slopes}.
+\item Our test separates them with \textbf{$\sim$150 issuers}, if the 10y is cleaned.
+\end{itemize}
+\end{block}
+\vspace{6pt}
+{\centering\color{cgray}\scriptsize Code and paper:\ \texttt{github.com/joshsssn/Research-and-}\ \texttt{emerging-Topics-in-Data-Science-Project}\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
