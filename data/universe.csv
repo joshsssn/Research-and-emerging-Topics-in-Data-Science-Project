@@ -1,0 +1,117 @@
+issuer_id,name,yahoo,ric,sector,eutl_pattern
+HEI,Heidelberg Materials,HEI.DE,HEIG.DE,Cement,Heidelberg Materials|HeidelbergCement|Ciments Calcia
+HOLN,Holcim,HOLN.SW,HOLN.S,Cement,Holcim|Lafarge
+BZU,Buzzi,BZU.MI,BZU.MI,Cement,Buzzi|Dyckerhoff
+VCT,Vicat,VCT.PA,VCTP.PA,Cement,Vicat
+TITC,Titan Cement,TITC.BR,TITC.BR,Cement,^TITAN +AE|Titan Cement
+MT,ArcelorMittal,MT.AS,MT.AS,Steel,ArcelorMittal|ARCELORMITTAL
+TKA,Thyssenkrupp,TKA.DE,TKAG.DE,Steel,thyssenkrupp|ThyssenKrupp|THYSSENKRUPP
+SZG,Salzgitter,SZG.DE,SZGG.DE,Steel,Salzgitter
+VOE,Voestalpine,VOE.VI,VOES.VI,Steel,voestalpine|VOESTALPINE
+SSAB,SSAB,SSAB-A.ST,SSABa.ST,Steel,SSAB
+OUT,Outokumpu,OUT1V.HE,OUT1V.HE,Steel,Outokumpu
+ACX,Acerinox,ACX.MC,ACX.MC,Steel,Acerinox|ACERINOX
+RWE,RWE,RWE.DE,RWEG.DE,Utilities,^RWE
+EOAN,E.ON,EOAN.DE,EONGn.DE,Utilities,E\.ON|PreussenElektra
+ENGI,Engie,ENGI.PA,ENGIE.PA,Utilities,Engie|ENGIE|Electrabel
+ENEL,Enel,ENEL.MI,ENEI.MI,Utilities,^Enel |^ENEL |Enel Produzione|Endesa|ENDESA
+IBE,Iberdrola,IBE.MC,IBE.MC,Utilities,Iberdrola|IBERDROLA|ScottishPower|Scottish Power
+EDP,EDP,EDP.LS,EDP.LS,Utilities,^EDP|Central El.trica de Lares
+FORTUM,Fortum,FORTUM.HE,FORTUM.HE,Utilities,Fortum
+UN01,Uniper,UN0.DE,UN0.DE,Utilities,^Uniper
+ORSTED,Orsted,ORSTED.CO,ORSTED.CO,Utilities,rsted|DONG Energy
+NTGY,Naturgy,NTGY.MC,NTGY.MC,Utilities,Naturgy|Gas Natural
+EBK,EnBW,EBK.DE,EBKG.DE,Utilities,EnBW
+VIE,Veolia,VIE.PA,VIE.PA,Utilities,Veolia|VEOLIA|Dalkia
+CNA,Centrica,CNA.L,CNA.L,Utilities,Centrica
+SSE,SSE,SSE.L,SSE.L,Utilities,^SSE
+A2A,A2A,A2A.MI,A2.MI,Utilities,^A2A
+CEZ,CEZ,CEZ.PR,CEZP.PR,Utilities,^.?EZ. a\. ?s\.|^CEZ
+LHA,Lufthansa,LHA.DE,LHAG.DE,Airlines,Lufthansa
+AF,Air France-KLM,AF.PA,AIRF.PA,Airlines,Air France|AIR FRANCE|KLM
+IAG,IAG,IAG.L,ICAG.L,Airlines,^IBERIA|British Airways|Vueling|Aer Lingus
+EZJ,easyJet,EZJ.L,EZJ.L,Airlines,easyJet|EASYJET
+RYA,Ryanair,RYA.IR,RYA.I,Airlines,Ryanair|RYANAIR
+TTE,TotalEnergies,TTE.PA,TTEF.PA,Oil & Gas,TotalEnergies|TOTALENERGIES|^TOTAL |Total Raffinaderij|TotalFinaElf
+SHEL,Shell,SHEL.L,SHEL.L,Oil & Gas,^Shell|^SHELL
+BP,BP,BP.L,BP.L,Oil & Gas,^BP |^BP\.|BP Europa|BP Oil|BP Chembel|BP Raffinerie
+ENI,Eni,ENI.MI,ENI.MI,Oil & Gas,^Eni |^ENI |Versalis|EniPower
+REP,Repsol,REP.MC,REP.MC,Oil & Gas,Repsol|REPSOL
+OMV,OMV,OMV.VI,OMVV.VI,Oil & Gas,^OMV|Petrom|Borealis
+EQNR,Equinor,EQNR.OL,EQNR.OL,Oil & Gas,Equinor|Statoil
+GALP,Galp,GALP.LS,GALP.LS,Oil & Gas,Galp|Petrogal
+NESTE,Neste,NESTE.HE,NESTE.HE,Oil & Gas,^Neste
+BAS,BASF,BAS.DE,BASFn.DE,Chemicals,BASF
+BAYN,Bayer,BAYN.DE,BAYGn.DE,Chemicals,^Bayer Aktien|^Bayer AG|^Bayer agriculture|^Bayer Bitterfeld
+EVK,Evonik,EVK.DE,EVKn.DE,Chemicals,Evonik
+SOLB,Solvay,SOLB.BR,SOLB.BR,Chemicals,Solvay|SOLVAY
+AKE,Arkema,AKE.PA,AKE.PA,Chemicals,Arkema|ARKEMA
+AKZA,Akzo Nobel,AKZA.AS,AKZO.AS,Chemicals,Akzo|AKZO
+AI,Air Liquide,AI.PA,AIRP.PA,Chemicals,Air Liquide|AIR LIQUIDE
+YAR,Yara,YAR.OL,YAR.OL,Chemicals,^Yara|^YARA
+LXS,Lanxess,LXS.DE,LXSG.DE,Chemicals,LANXESS|Lanxess
+WCH,Wacker Chemie,WCH.DE,WCHG.DE,Chemicals,Wacker Chemie
+UMI,Umicore,UMI.BR,UMI.BR,Chemicals,Umicore
+STERV,Stora Enso,STERV.HE,STERV.HE,Materials,Stora Enso
+UPM,UPM-Kymmene,UPM.HE,UPM.HE,Materials,^UPM
+SGO,Saint-Gobain,SGO.PA,SGOB.PA,Materials,Saint-Gobain|SAINT-GOBAIN|Saint Gobain|SAINT GOBAIN
+NHY,Norsk Hydro,NHY.OL,NHY.OL,Materials,Hydro Aluminium|Norsk Hydro|Hydro Extrusion
+BOL,Boliden,BOL.ST,BOL.ST,Materials,Boliden
+GLEN,Glencore,GLEN.L,GLEN.L,Materials,Glencore|GLENCORE
+VOW,Volkswagen,VOW3.DE,VOWG_p.DE,Autos,Volkswagen|VOLKSWAGEN|^AUDI|^Audi
+BMW,BMW,BMW.DE,BMWG.DE,Autos,^BMW|Bayerische Motoren
+MBG,Mercedes-Benz,MBG.DE,MBGn.DE,Autos,Mercedes|Daimler
+STLA,Stellantis,STLAM.MI,STLAM.MI,Autos,Stellantis|PSA Auto|Peugeot|FCA |Fiat
+RNO,Renault,RNO.PA,RENA.PA,Autos,Renault|RENAULT
+CON,Continental,CON.DE,CONG.DE,Autos,^Continental
+VOLV,Volvo,VOLV-B.ST,VOLVb.ST,Autos,^Volvo|^AB Volvo
+ML,Michelin,ML.PA,MICP.PA,Autos,Michelin|MICHELIN
+FR,Valeo,FR.PA,VLOF.PA,Autos,^Valeo|^VALEO
+FRVIA,Forvia,FRVIA.PA,FRVIA.PA,Autos,Faurecia|Forvia|FORVIA
+SIE,Siemens,SIE.DE,SIEGn.DE,Industrials,^Siemens AG|^Siemens Aktien
+AIR,Airbus,AIR.PA,AIR.PA,Industrials,^Airbus|^AIRBUS
+SU,Schneider Electric,SU.PA,SCHN.PA,Industrials,Schneider Electric
+ABBN,ABB,ABBN.SW,ABBN.S,Industrials,^ABB (AG|Oy|AB|S\.p\.A|Ltd)
+ALO,Alstom,ALO.PA,ALSO.PA,Industrials,^Alstom|^ALSTOM
+RR,Rolls-Royce,RR.L,RR.L,Industrials,^Rolls-Royce
+EN,Bouygues,EN.PA,BOUY.PA,Industrials,Bouygues|^Colas|^COLAS
+DG,Vinci,DG.PA,SGEF.PA,Industrials,^VINCI|^Vinci|Eurovia
+NESN,Nestle,NESN.SW,NESN.S,Consumer,^Nestl|^NESTL
+ULVR,Unilever,ULVR.L,ULVR.L,Consumer,Unilever|UNILEVER
+BN,Danone,BN.PA,DANO.PA,Consumer,Danone|DANONE
+HEIA,Heineken,HEIA.AS,HEIN.AS,Consumer,Heineken|HEINEKEN
+ABI,AB InBev,ABI.BR,ABI.BR,Consumer,Anheuser|InBev
+RI,Pernod Ricard,RI.PA,PERP.PA,Consumer,Pernod|PERNOD
+HEN3,Henkel,HEN3.DE,HNKG_p.DE,Consumer,^Henkel
+MC,LVMH,MC.PA,LVMH.PA,Consumer,
+CA,Carrefour,CA.PA,CARR.PA,Retail,
+TSCO,Tesco,TSCO.L,TSCO.L,Retail,
+AD,Ahold Delhaize,AD.AS,AD.AS,Retail,
+KGF,Kingfisher,KGF.L,KGF.L,Retail,
+MKS,Marks and Spencer,MKS.L,MKS.L,Retail,
+ITX,Inditex,ITX.MC,ITX.MC,Retail,
+HM,H&M,HM-B.ST,HMb.ST,Retail,
+NXT,Next,NXT.L,NXT.L,Retail,
+ORA,Orange,ORA.PA,ORAN.PA,Telecom,
+DTE,Deutsche Telekom,DTE.DE,DTEGn.DE,Telecom,
+VOD,Vodafone,VOD.L,VOD.L,Telecom,
+TEF,Telefonica,TEF.MC,TEF.MC,Telecom,
+TIT,Telecom Italia,TIT.MI,TLIT.MI,Telecom,
+BT,BT Group,BT-A.L,BT.L,Telecom,
+KPN,KPN,KPN.AS,KPN.AS,Telecom,
+TELIA,Telia,TELIA.ST,TELIA.ST,Telecom,
+PROX,Proximus,PROX.BR,PROX.BR,Telecom,
+SAP,SAP,SAP.DE,SAPG.DE,Tech,
+ASML,ASML,ASML.AS,ASML.AS,Tech,
+STM,STMicroelectronics,STMPA.PA,STMPA.PA,Tech,
+IFX,Infineon,IFX.DE,IFXGn.DE,Tech,
+NOKIA,Nokia,NOKIA.HE,NOKIA.HE,Tech,
+ERIC,Ericsson,ERIC-B.ST,ERICb.ST,Tech,
+CAP,Capgemini,CAP.PA,CAPP.PA,Tech,
+PUB,Publicis,PUB.PA,PUBP.PA,Tech,
+WPP,WPP,WPP.L,WPP.L,Tech,
+SAN,Sanofi,SAN.PA,SASY.PA,Pharma,^Sanofi|^SANOFI
+AZN,AstraZeneca,AZN.L,AZN.L,Pharma,AstraZeneca
+GSK,GSK,GSK.L,GSK.L,Pharma,GlaxoSmithKline|^GSK
+NOVN,Novartis,NOVN.SW,NOVN.S,Pharma,^Novartis|^Sandoz
+ROG,Roche,RO.SW,ROG.S,Pharma,^Roche

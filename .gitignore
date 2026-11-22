@@ -6,7 +6,8 @@ venv/
 data/raw/*
 !data/raw/.gitkeep
 data/simulated/
-data/universe.csv
+data/external/
+outputs/real/
 outputs/run_log.txt
 # LaTeX build files
 *.aux
