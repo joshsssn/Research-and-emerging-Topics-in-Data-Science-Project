@@ -7,7 +7,8 @@ The model says transition risk should show up mostly in the **slope** of the CDS
 curve (5y to 10y), not in the 5y level that everybody looks at. A second reading
 (abrupt regulatory shock) gives the **same 5y effect but the opposite slope**, so
 only the slope can tell the two stories apart. We build the empirical test and
-validate it on simulated panels, and the code is ready to run on Refinitiv data.
+validate it on simulated panels. On real data everything is wired: free sources for EUA, emissions
+and balance sheets, Refinitiv only for the CDS curves.
 
 ## Deliverables
 
@@ -27,18 +28,21 @@ src/
   model.py                Merton model with carbon drain, jump variant, calibration
   data_processing.py      simulated panel, loading of Refinitiv files, cleaning,
                           cross-section, panel of changes, EUA surprises, matching
-  refinitiv_loader.py     download from LSEG Workspace (desktop session)
+  free_data_loader.py     free data: EEX auctions, EUTL emissions, Yahoo
+  refinitiv_loader.py     CDS curves from LSEG Workspace (desktop session)
   analysis.py             regressions (eq. 5 and 6), placebo, bootstrap,
                           matched pairs, power analysis, LaTeX tables
   visualization.py        all figures
 data/
-  universe_example.csv    template for the list of issuers to download
-  raw/                    Refinitiv downloads (not in git)
+  universe.csv            the 116 issuers (tickers, RICs, sector, EUTL pattern)
+  raw/                    real data downloads (not in git)
+  external/               big cached downloads, EUTL and EEX (not in git)
   simulated/              simulated panels (not in git, rebuilt by main.py)
 outputs/
   figures/                PDF + PNG figures
   tables/                 LaTeX tables and csv results
   summary.json            key numbers of the last run
+  real/                   same outputs on real data (not in git)
 paper/                    paper (figures/ and tables/ are copied by main.py)
 slides/                   slides (same)
 ```
@@ -82,42 +86,70 @@ cd slides && pdflatex slides && pdflatex slides
 
 On Overleaf, upload the content of `paper/` (or `slides/`) as is.
 
-## Real data (Refinitiv / LSEG Workspace)
+## Real data
+
+Only the CDS curves need a licence. Everything else is free and downloaded
+automatically:
+
+| Data | Source | Code |
+|---|---|---|
+| CDS curves 1, 2, 3, 5, 7, 10y | Refinitiv / LSEG Workspace (your App Key) | `refinitiv_loader.py` |
+| EUA price | EEX primary auction results, 2012-2025 (~210 auctions a year) | `free_data_loader.py` |
+| Verified emissions per installation | EU Transaction Log, EUETS.INFO data package on Zenodo (~530 MB, downloaded once) | `free_data_loader.py` |
+| Gas price (cycle variable) | TTF front month, Yahoo Finance | `free_data_loader.py` |
+| Equity prices, market cap, debt, total assets | Yahoo Finance | `free_data_loader.py` |
+
+The list of issuers is `data/universe.csv` (116 European names with CDS, from cement
+to tech). For each one it gives the Yahoo ticker, the Refinitiv RIC of the equity,
+the sector, and `eutl_pattern`: a regex (case insensitive) on the name of the EUTL
+account holders, used to link installations to the group (e.g. `ArcelorMittal`
+catches ArcelorMittal France, Bremen, Poland...). Empty pattern = no EU ETS site.
+
+### What you have to do
 
 1. Open LSEG Workspace on your computer and log in.
-2. Create an App Key in Workspace (App Key Generator).
-3. Copy `.env.example` to `.env` and put the key in `REFINITIV_APP_KEY`.
-   `.env` is in `.gitignore`, it is never pushed.
-4. Copy `data/universe_example.csv` to `data/universe.csv` and fill it:
-   `equity_ric`, `cds_root` (the CDS RIC root, find it in Workspace), and
-   `sector_override` (one of the sectors in `src/config.py`, or any label).
-   Check the CDS RIC pattern in `CDS_RIC_TEMPLATE` against a real RIC first.
-5. Run
+2. Put your App Key in `.env` (`REFINITIV_APP_KEY=...`). `.env` is never pushed.
+3. Run
 
 ```bash
-python main.py --source refinitiv --download
+pip install -r requirements-refinitiv.txt
+python main.py --source real --download
 ```
 
-The loader writes `data/raw/firms.csv`, `cds.csv` and `eua.csv` in the same format
-as the simulated data, then the same analysis runs. Once downloaded, you can rerun
-without `--download`.
+That's it. The CDS RICs are found automatically: for each equity RIC the loader asks
+Refinitiv for its primary 5y CDS (`TR.CDSPrimaryCDSRic`, e.g. `VOD5YEUAM=R`) and swaps
+`5Y` for the other tenors. If one issuer is not found, put its 5y CDS RIC in a
+`cds_ric_5y` column of `universe.csv`. The list of RICs used is saved in
+`data/raw/cds_rics.csv`.
 
-Input format, if you want to bring your own data instead of Refinitiv:
+Results go to `outputs/real/` so the simulated results of the paper are never
+overwritten. Once downloaded, rerun without `--download`. To get only the free data
+(no key needed): `python main.py --free-only`.
+
+### Files written in `data/raw/`
 
 | File | Columns |
 |---|---|
-| `firms.csv` | `issuer_id, sector, carbon_intensity, leverage, log_size, asset_vol, rating_num` |
-| `cds.csv` | `date, issuer_id, tenor, spread_bp`, optional `n_contrib` (dealers on the quote) |
-| `eua.csv` | `date, eua`, optional `cycle` (e.g. gas log change) |
+| `firms.csv` | `issuer_id, sector, carbon_intensity, leverage, log_size, asset_vol, rating_num, emissions_t, total_assets_eur_m` |
+| `cds.csv` | `date, issuer_id, tenor, spread_bp` (daily), optional `n_contrib` |
+| `eua.csv` | `date, eua, cycle` (monthly) |
+| `leverage_monthly.csv` | `issuer_id, date, leverage_t` |
+| `emissions.csv` | `issuer_id, year, verified_t, n_installations` |
 
-`carbon_intensity` is Scope 1+2 tCO2 per EUR m of total assets.
+`carbon_intensity` is verified emissions (tCO2, average of the last 2 reported years)
+per EUR m of total assets. Any other data source works if it writes these files.
 
-**Caveats.** The loader could not be tested against a live session while writing
-it. Field names (`TR.CO2DirectScope1`, ...) and RICs (`CFI2c1` for EUA,
-`TFMBMc1` for TTF gas) are the usual ones but depend on your licence: check them
-in the Data Item Browser. Refinitiv does not give the number of dealers behind a
-CDS quote, so the 10y liquidity filter is off with real data unless you add a
-`n_contrib` column (for example from Markit).
+### Caveats
+
+- The Refinitiv part could not be tested against a live session while writing it.
+  The free part was run end to end (116 issuers, 2019-2025).
+- Refinitiv does not give the number of dealers behind a CDS quote. As a proxy, the
+  liquidity filter counts the distinct daily 10y quotes in each month: a 10y quote
+  that moves fewer than 3 times in a month is treated as filled by the provider.
+- The EUTL only covers the EEA: UK sites (BP, Shell, SSE, Centrica) are missing since
+  2021. Installations are linked to their current owner for all years.
+- No free source for ratings, so the rating control is dropped on real data.
+- Yahoo gives the last 4 annual balance sheets; older months use the oldest one.
 
 ## Main results (simulated data, seed 42)
 

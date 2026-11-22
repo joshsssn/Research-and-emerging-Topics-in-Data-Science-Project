@@ -113,22 +113,21 @@ DD(T)=\frac{\ln(V_0/D)+\big(r-\bar\delta(T)-\tfrac12\sigma^2\big)T}{\sigma\sqrt 
 \centering
 \begin{tikzpicture}[
   box/.style={rectangle,rounded corners=3pt,fill=clight,draw=none,
-    minimum width=3.3cm,minimum height=1.55cm,align=center,font=\small},
-  head/.style={font=\small\bfseries},
+    text width=2.75cm,minimum height=1.5cm,align=center,font=\footnotesize},
   arr/.style={-{Latex[length=2.5mm]},thick,cgray}]
-\node[box] (d) {Refinitiv\\CDS 1-10y, EUA,\\Scope 1+2, financials};
-\node[box,right=0.6cm of d] (c) {\textbf{Cross-section}\\slope on CI,\\sector FE + controls};
-\node[box,right=0.6cm of c] (p) {\textbf{Placebo}\\same on 5y level:\\relative effect smaller};
-\node[box,right=0.6cm of p] (e) {\textbf{Panel}\\$\Delta$slope on\\CI $\times$ EUA surprise};
+\node[box] (d) {\textbf{Data}\\CDS 1-10y (Refinitiv)\\EUA (EEX), EUTL, Yahoo};
+\node[box,right=0.45cm of d] (c) {\textbf{Cross-section}\\slope on CI,\\sector FE + controls};
+\node[box,right=0.45cm of c] (p) {\textbf{Placebo}\\same on 5y level:\\relative effect smaller};
+\node[box,right=0.45cm of p] (e) {\textbf{Panel}\\$\Delta$slope on\\CI $\times$ EUA surprise};
 \draw[arr] (d) -- (c); \draw[arr] (c) -- (p); \draw[arr] (p) -- (e);
-\node[box,below=0.5cm of c,fill=cblue!12] (m) {\textbf{Matched pairs}\\same sector, close\\financials, far CI};
-\node[box,below=0.5cm of p,fill=corange!12] (l) {\textbf{Liquidity filter}\\drop 10y quotes\\filled by provider};
-\node[box,below=0.5cm of e,fill=cblue!12] (s) {\textbf{EUA surprise}\\residual of a gas +\\lag forecast model};
-\node[box,below=0.5cm of d,fill=corange!12] (sim) {\textbf{Simulation}\\200 issuers, 72 months,\\known truth};
+\node[box,below=0.45cm of d,fill=corange!12] (sim) {\textbf{Simulation}\\200 issuers, 72 months,\\known truth};
+\node[box,below=0.45cm of c,fill=cblue!12] (m) {\textbf{Matched pairs}\\same sector, close\\financials, far CI};
+\node[box,below=0.45cm of p,fill=corange!12] (l) {\textbf{Liquidity filter}\\drop 10y quotes\\filled by provider};
+\node[box,below=0.45cm of e,fill=cblue!12] (s) {\textbf{EUA surprise}\\residual of a gas +\\lag forecast model};
 \end{tikzpicture}
 
 \vspace{8pt}
-\small We first run everything on two simulated panels (drift and jump) where we know the answer.\\ Then the same code runs on Refinitiv with \texttt{python main.py -{}-source refinitiv}.
+\small We first run everything on two simulated panels (drift and jump) where we know the answer.\\ Then the same code runs on 116 real issuers with \texttt{python main.py -{}-source real -{}-download}.
 \end{frame}
 
 % ---------------------------------------------------------------- 6
@@ -197,7 +196,7 @@ $\Delta$slope, EUA surprise & +0.65 & -0.01\\
 \begin{column}{0.32\textwidth}
 \begin{card}[height=4.3cm]{cdark}
 \textbf{A ready pipeline}\\[3pt]
-\small One command from Refinitiv to results. Modular code (model, data, analysis, figures), power analysis to size the universe, and every number reproducible from a fixed seed.
+\small One command from raw data to results; only the CDS need a licence. Modular code (model, data, analysis, figures), power analysis to size the universe, and every number reproducible from a fixed seed.
 \end{card}
 \end{column}
 \end{columns}
@@ -213,9 +212,9 @@ $\Delta$slope, EUA surprise & +0.65 & -0.01\\
 \begin{column}{0.48\textwidth}
 \textbf{Roadmap}
 \begin{enumerate}\small
-\item Run on Refinitiv: 150-200 EU issuers, 2019-2024.
+\item Run on real data: 116 EU issuers, 2019-2025.
 \item Add Markit dealer depth for the 10y filter.
-\item Swap CI for EU ETS installation-level emissions.
+\item Link UK ETS sites and past owners of plants.
 \item Event windows around EU legislative dates.
 \item Backtest a carbon-slope curve trade.
 \end{enumerate}
