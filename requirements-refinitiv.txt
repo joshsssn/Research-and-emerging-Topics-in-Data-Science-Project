@@ -1,0 +1,2 @@
+# only needed for --source refinitiv --download
+lseg-data>=2.0
