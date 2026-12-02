@@ -89,8 +89,12 @@ def download_real(with_cds=True):
 def step_empirics(firms, cds, eua, lev_panel, label):
     """Full empirical pipeline on one dataset."""
     eua = dp.add_eua_surprise(eua)
-    cs = dp.build_cross_section(cds, firms, min_contrib=cfg.MIN_CONTRIB, lev_panel=lev_panel)
-    cs_all = dp.build_cross_section(cds, firms, min_contrib=0, lev_panel=lev_panel)
+    # on real data, drop issuers with less than 12 months of 5y and 10y quotes
+    min_months = 12 if label == "real" else 0
+    cs = dp.build_cross_section(cds, firms, min_contrib=cfg.MIN_CONTRIB, lev_panel=lev_panel,
+                                min_months=min_months)
+    cs_all = dp.build_cross_section(cds, firms, min_contrib=0, lev_panel=lev_panel,
+                                    min_months=min_months)
     res = an.cross_section_table(cs)
     res_all = an.cross_section_table(cs_all)
     tenors = an.tenor_by_tenor(cs)
@@ -111,8 +115,59 @@ def step_empirics(firms, cds, eua, lev_panel, label):
     matched.to_csv(cfg.TAB_DIR / f"matched_pairs_{label}.csv", index=False)
     ps = pan[("d_slope", "eua_surprise")]
     print(f"      panel: dSlope on CI x EUA surprise = {ps['beta']:.3f} (t = {ps['t']:.1f})")
+    if label == "real":
+        robustness_real(cs, panel)
     return {"cs": res, "cs_all": res_all, "tenors": tenors, "matched": matched,
             "panel": pan, "eua": eua}
+
+
+def robustness_real(cs, panel):
+    """Same regressions on sub-samples of the real data."""
+    universe = pd.read_csv(cfg.DATA_DIR / "universe.csv", keep_default_na=False)
+    uk = set(universe.loc[universe["yahoo"].str.endswith(".L"), "issuer_id"])
+    samples = {
+        "All issuers": lambda d: d,
+        "No UK issuers": lambda d: d[~d["issuer_id"].isin(uk)],
+        "EU ETS emitters only": lambda d: d[d["carbon_intensity"] > 0],
+        "No utilities": lambda d: d[d["sector"] != "Utilities"],
+    }
+    rows = []
+    for name, f in samples.items():
+        c, p = f(cs), f(panel)
+        r = {"sample": name, "n": len(c)}
+        for y in ["slope", "level"]:
+            o = an.ols_ci(c, y)
+            r[f"{y}_beta"], r[f"{y}_se"] = o["beta"], o["se"]
+        for y in ["d_slope", "d_level"]:
+            o = an.panel_regression(p, y, "eua_surprise")
+            r[f"{y}_beta"], r[f"{y}_se"] = o["beta"], o["se"]
+        rows.append(r)
+    # panel only: control for the credit market beta of high-carbon names
+    r = {"sample": "All, month FE + CI x market", "n": len(cs),
+         "slope_beta": np.nan, "slope_se": np.nan, "level_beta": np.nan, "level_se": np.nan}
+    for y in ["d_slope", "d_level"]:
+        o = an.panel_regression_market(panel, y)
+        r[f"{y}_beta"], r[f"{y}_se"] = o["beta"], o["se"]
+    rows.append(r)
+    rob = pd.DataFrame(rows)
+    rob.to_csv(cfg.TAB_DIR / "robustness_real.csv", index=False)
+    print(rob.round(2).to_string(index=False))
+
+    def cell(b, se):
+        if pd.isna(b):
+            return "-"
+        t = abs(b / se)
+        st = "***" if t > 2.576 else "**" if t > 1.96 else "*" if t > 1.645 else ""
+        return f"{b:.2f}{st} ({se:.2f})"
+
+    lines = [r"\begin{tabular}{lrcccc}", r"\toprule",
+             r"Sample & Firms & Slope & Level & $\Delta$Slope & $\Delta$Level \\", r"\midrule"]
+    for _, r in rob.iterrows():
+        lines.append(f"{r['sample']} & {r['n']} & {cell(r['slope_beta'], r['slope_se'])} & "
+                     f"{cell(r['level_beta'], r['level_se'])} & {cell(r['d_slope_beta'], r['d_slope_se'])} & "
+                     f"{cell(r['d_level_beta'], r['d_level_se'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (cfg.TAB_DIR / "tab_robust.tex").write_text("\n".join(lines))
 
 
 def main():

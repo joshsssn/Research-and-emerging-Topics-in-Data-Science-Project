@@ -114,6 +114,22 @@ def panel_regression(panel, y="d_slope", shock="eua_surprise"):
             "n": int(fit.nobs)}
 
 
+def panel_regression_market(panel, y="d_slope"):
+    """Equation (6) with month fixed effects and CI x average market move.
+    EUA surprises come in risk-on months, and high-carbon names are more
+    cyclical: this control removes that credit market beta."""
+    df = panel.copy()
+    df["ci_x_shock"] = df["ci100"] * df["eua_surprise"] / 0.10
+    mkt = df.groupby("date")[["d_level", "d_slope"]].mean().add_prefix("mkt_")
+    df = df.join(mkt, on="date")
+    df["ci_x_mkt"] = df["ci100"] * df["mkt_d_level"]
+    df["ci_x_mkt_slope"] = df["ci100"] * df["mkt_d_slope"]
+    fit = smf.ols(f"{y} ~ ci_x_shock + ci100 + d_leverage + ci_x_mkt + ci_x_mkt_slope + C(date)",
+                  data=df).fit(cov_type="cluster", cov_kwds={"groups": df["date"].astype("int64")})
+    return {"beta": fit.params["ci_x_shock"], "se": fit.bse["ci_x_shock"],
+            "t": fit.tvalues["ci_x_shock"], "n": int(fit.nobs)}
+
+
 def panel_table(panel):
     out = {}
     for y in ["d_slope", "d_level"]:

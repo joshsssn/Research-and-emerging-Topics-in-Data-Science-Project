@@ -243,14 +243,19 @@ def make_wide(cds, min_contrib=0):
     return wide
 
 
-def build_cross_section(cds, firms, months=cfg.CS_MONTHS, min_contrib=0, lev_panel=None):
+def build_cross_section(cds, firms, months=cfg.CS_MONTHS, min_contrib=0, lev_panel=None,
+                        min_months=0):
     """Average curve of each firm over the last `months` months (equation 5).
     If monthly leverage is available, the leverage control is its average
     over the same window."""
     wide = make_wide(cds, min_contrib)
     last = wide["date"].max()
     first = last - pd.DateOffset(months=months)
-    avg = wide[wide["date"] > first].drop(columns="date").groupby("issuer_id").mean()
+    window = wide[wide["date"] > first].drop(columns="date")
+    avg = window.groupby("issuer_id").mean()
+    # real data: keep firms with at least min_months of both slope and level
+    n_ok = window.dropna(subset=["slope", "level"]).groupby("issuer_id").size()
+    avg = avg[avg.index.isin(n_ok[n_ok >= min_months].index)]
     cs = firms.merge(avg.reset_index(), on="issuer_id")
     if lev_panel is not None:
         lev = lev_panel[lev_panel["date"] > first].groupby("issuer_id")["leverage_t"].mean()
