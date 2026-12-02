@@ -7,15 +7,16 @@ The model says transition risk should show up mostly in the **slope** of the CDS
 curve (5y to 10y), not in the 5y level that everybody looks at. A second reading
 (abrupt regulatory shock) gives the **same 5y effect but the opposite slope**, so
 only the slope can tell the two stories apart. We build the empirical test and
-validate it on simulated panels. On real data everything is wired: free sources for EUA, emissions
-and balance sheets, Refinitiv only for the CDS curves.
+validate it on simulated panels, then run it on 80 European issuers (Refinitiv CDS,
+EU ETS verified emissions, EEX auction prices). On real data we find no robust carbon
+effect at any maturity, only a weak steepening on carbon price news.
 
 ## Deliverables
 
 | What | Where |
 |---|---|
 | Scientific paper (5 pages, LaTeX, Overleaf ready) | `paper/main.tex`, compiled in `paper/main.pdf` |
-| Business presentation (9 slides, Beamer 16:9) | `slides/slides.tex`, compiled in `slides/slides.pdf` |
+| Business presentation (10 slides with title, Beamer 16:9) | `slides/slides.tex`, compiled in `slides/slides.pdf` |
 | Code | `main.py` + `src/` |
 | Scoping note we started from | `docs/scoping_note.pdf` |
 
@@ -117,10 +118,13 @@ python main.py --source real --download
 ```
 
 That's it. The CDS RICs are found automatically: for each equity RIC the loader asks
-Refinitiv for its primary 5y CDS (`TR.CDSPrimaryCDSRic`, e.g. `VOD5YEUAM=R`) and swaps
-`5Y` for the other tenors. If one issuer is not found, put its 5y CDS RIC in a
-`cds_ric_5y` column of `universe.csv`. The list of RICs used is saved in
-`data/raw/cds_rics.csv`.
+Refinitiv for its primary 5y CDS (`TR.CDSPrimaryCDSRic`, e.g. `VOD5YEUAM=R`), or
+searches by name if that field is empty. The same CDS is quoted by several sources
+(`=R`, `=MG`, `=MP`...) that cover different periods: for TotalEnergies the 5y and 10y
+only go back to 2019 on `=MG`. So for each tenor the loader takes the source with the
+most quotes and fills its gaps with the others. If one issuer is not found, put its 5y
+CDS RIC in a `cds_ric_5y` column of `universe.csv`. The source used per tenor is saved
+in `data/raw/cds_rics.csv`. The CDS download takes about 30 minutes.
 
 Results go to `outputs/real/` so the simulated results of the paper are never
 overwritten. Once downloaded, rerun without `--download`. To get only the free data
@@ -141,15 +145,36 @@ per EUR m of total assets. Any other data source works if it writes these files.
 
 ### Caveats
 
-- The Refinitiv part could not be tested against a live session while writing it.
-  The free part was run end to end (116 issuers, 2019-2025).
+- 20 of the 116 issuers have no CDS in Refinitiv (e.g. Voestalpine, SSAB, Yara,
+  Ryanair) and RWE, Neste, Evonik or easyJet have no usable history. Issuers with less
+  than 12 months of 5y and 10y quotes over the last 24 months are dropped: 80 remain.
 - Refinitiv does not give the number of dealers behind a CDS quote. As a proxy, the
   liquidity filter counts the distinct daily 10y quotes in each month: a 10y quote
-  that moves fewer than 3 times in a month is treated as filled by the provider.
+  that moves fewer than 3 times in a month is treated as filled by the provider. On
+  the real data it only flags 1% of months, because spliced sources fill the gaps.
 - The EUTL only covers the EEA: UK sites (BP, Shell, SSE, Centrica) are missing since
   2021. Installations are linked to their current owner for all years.
 - No free source for ratings, so the rating control is dropped on real data.
 - Yahoo gives the last 4 annual balance sheets; older months use the oldest one.
+
+## Main results (real data, 80 issuers, 2019-2025)
+
+| | Coefficient (bp per 100 tCO2/EUR m) | t |
+|---|---|---|
+| Slope 5-10y, cross-section | -0.99 | -1.0 |
+| 5y level, cross-section | -2.16 | -1.2 |
+| Δslope on CI x 10% EUA surprise | +0.65 | 1.7 |
+| same, with month FE and CI x market move | +0.47 | 1.5 |
+| Δlevel on CI x 10% EUA surprise | -1.15 | -2.5 |
+| same, with month FE and CI x market move | -0.46 | -1.7 |
+
+No robust carbon effect on CDS curves, at any maturity. Carbon price surprises steepen
+the curve of heavy emitters, with the sign of the gradual drain view, but weakly, and
+most of the level response is credit beta: EUA surprises fall in risk-on months
+(correlation -0.46 with the average change in 5y spreads). Results are stable without
+UK issuers, with EU ETS emitters only and without utilities
+(`outputs/real/tables/tab_robust.tex`, also in `paper/tables/tab_real.tex`). With 80
+issuers we are below the 90 to 150 the power analysis asks for.
 
 ## Main results (simulated data, seed 42)
 
