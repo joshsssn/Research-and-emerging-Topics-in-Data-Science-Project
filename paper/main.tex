@@ -29,14 +29,14 @@
 \vspace{-0.6cm}
 
 \begin{abstract}
-\noindent Transition risk is a slow and growing drain on cash flows, not an immediate shock. We put this drain in a Merton (1974) model with a carbon price that rises over time. With the calibration of our scoping note, a carbon intensive firm sees its 5y spread go up by 21\% but its 5--10y slope by 80\%. We then show that a second reading of transition risk, an abrupt regulatory shock, gives exactly the same 5y effect but the opposite slope ($-60\%$). The 5y CDS, which is what most papers and practitioners look at, cannot tell the two stories apart. The slope can. We build a full test (cross-section with a placebo on the 5y level, matched pairs, panel on EUA price surprises) and run it on two simulated panels of 200 European issuers, one for each world. The design recovers the right sign in both worlds, a liquidity filter on 10y quotes raises the slope coefficient by about 55\%, and around 100 to 150 issuers are needed for 80\% power. The code is ready to run on Refinitiv data.
+\noindent Transition risk is a slow and growing drain on cash flows, not an immediate shock. We put this drain in a Merton (1974) model with a carbon price that rises over time. With the calibration of our scoping note, a carbon intensive firm sees its 5y spread go up by 21\% but its 5--10y slope by 80\%. We then show that a second reading of transition risk, an abrupt regulatory shock, gives exactly the same 5y effect but the opposite slope ($-60\%$). The 5y CDS, which is what most papers and practitioners look at, cannot tell the two stories apart. The slope can. We build a full test (cross-section with a placebo on the 5y level, matched pairs, panel on EUA price surprises) and validate it on two simulated panels: it recovers the right sign in both worlds and needs about 90 to 150 issuers. We then run it on 80 European issuers over 2019--2025, with Refinitiv CDS curves, verified EU ETS emissions and EEX auction prices. We find no robust carbon premium at any maturity. EUA price surprises do steepen the curve of heavy emitters (+0.65 bp per 10\% surprise and 100 tCO$_2$/EUR m, $t=1.7$), as the gradual drain predicts, but the effect shrinks and is no longer significant once we control for the credit cycle.
 \end{abstract}
 
 \section{Introduction}
 
 Most empirical work on carbon and credit risk looks at one point: the 5y CDS spread or a one year distance to default \citep{capasso2020}. This is natural since the 5y contract is the benchmark and the most liquid point of the curve. But transition risk has a specific timing. The carbon price is low today and is expected to rise, so the cost for a polluting firm is small next year and large in ten years. In a structural model this should bend the credit curve, not just shift it.
 
-Our question is therefore: \emph{does the credit market price transition risk at the wrong maturity?} We make three contributions. (i) We derive a signed and quantified prediction for the slope of the CDS curve before looking at any data. (ii) We show that this prediction is what separates two economic stories, a gradual drain (``drift'') and an abrupt regulatory shock (``jump''), which both fit the 5y level equally well. This gives a clean way to read the conflicting results of \citet{ugolini2024}, who find a shift of the term structure for vulnerable firms, and \citet{blasberg2024}, who find that short tenors react more. (iii) We build and validate the full empirical pipeline on simulated data with known truth, including a power analysis, before running it on Refinitiv data.
+Our question is therefore: \emph{does the credit market price transition risk at the wrong maturity?} We make three contributions. (i) We derive a signed and quantified prediction for the slope of the CDS curve before looking at any data. (ii) We show that this prediction is what separates two economic stories, a gradual drain (``drift'') and an abrupt regulatory shock (``jump''), which both fit the 5y level equally well. This gives a clean way to read the conflicting results of \citet{ugolini2024}, who find a shift of the term structure for vulnerable firms, and \citet{blasberg2024}, who find that short tenors react more. (iii) We validate the full empirical pipeline on simulated data with known truth, then run it on real data. The real data do not support the prediction yet: we find no clear carbon effect on CDS curves, at any maturity.
 
 \textbf{Related work.} \citet{leguenedal2025} build the closest structural model, with an uncertain transition scenario, but do not derive a slope prediction nor test it. \citet{bolton2021} document a carbon premium in equity returns. \citet{kolbel2024} use BERT on climate risk disclosures and find effects on the CDS term structure, but their regressor is text, not physical emissions. \citet{ugolini2024} extract a transition factor from asset prices, which is then tested on asset prices. We start from emissions and an explicit mechanism.
 
@@ -68,9 +68,9 @@ s(T) = -\frac1T \ln\!\Big(1-(1-R)\,\mathcal N\big(-DD(T)\big)\Big).
 
 \section{Data and empirical design}
 
-\textbf{Real data pipeline.} Only the CDS curves need a licence. For 116 European issuers with traded CDS (cement to tech), \texttt{refinitiv\_loader.py} finds the primary 5y CDS RIC of each equity and downloads daily par mid spreads at 1, 2, 3, 5, 7 and 10y. Everything else is free: the EUA price from the official EEX primary auctions (about 210 a year), TTF gas from Yahoo Finance as the cycle variable, and verified emissions of every EU ETS installation from the EU Transaction Log (EUETS.INFO data package). Installations are linked to issuers through the name of the account holder (e.g.\ 16 Mt for Heidelberg Materials over 44 sites in 2023). Balance sheets, market caps and equity prices come from Yahoo. Carbon intensity is verified emissions per EUR m of assets. Since dealer counts are not available, the 10y liquidity filter drops months where the 10y quote barely moves.
+\textbf{Real data.} We start from 116 European issuers with CDS, from cement to tech. Daily mid spreads at 1, 2, 3, 5, 7 and 10y come from Refinitiv (2019--2025). The same CDS is quoted by several sources that cover different periods (for TotalEnergies the 5y and 10y go back to 2019 only on one of them), so for each tenor we keep the source with the most quotes and fill its gaps with the others. Everything else is free: the EUA price from the EEX primary auctions (about 210 a year), TTF gas from Yahoo as the cycle variable, and verified emissions of every EU ETS installation from the EU Transaction Log, linked to issuers through the name of the account holder (e.g.\ 16 Mt for Heidelberg Materials over 44 sites). Balance sheets and equity prices come from Yahoo; no free source gives ratings, so this control is dropped. Carbon intensity is verified emissions per EUR m of assets. Since dealer counts are not available, the 10y liquidity filter drops months where the 10y quote moves fewer than 3 times.
 
-\textbf{Simulated panels.} Since the Refinitiv access was not yet open, we validate the design on data where we know the truth. We simulate 200 issuers in 10 sectors (cement to tech) over 72 months (2019--2024). Carbon intensity has a sector level and a log-normal spread within sector. The EUA price is driven by an observable cycle variable (gas, industry) and by unpredictable policy news, with extra news in Sept.\ 2020, July 2021 and Dec.\ 2022; it goes from 24 to 68 EUR/t. Each month, curves come from (\ref{eq:merton}) with the current EUA price, plus: a common term premium, sector level and slope effects that are correlated with sector carbon (a confounder), firm-specific curve shapes, quote noise (2 bp, and 4 bp at 10y), and leverage that moves with the cycle more for heavy emitters (a second confounder). Finally, when fewer than 3 dealers quote the 10y point (40\% of observations), the provider ``fills'' it from the 7y quote with a generic shape. We simulate one panel in the drift world and one in the jump world.
+\textbf{Simulated panels.} To validate the design on data where we know the truth, we simulate 200 issuers in 10 sectors over 72 months, once in the drift world and once in the jump world. Curves come from (\ref{eq:merton}) with a simulated EUA price, plus a term premium, sector level and slope effects correlated with sector carbon, firm-specific shapes, quote noise, and leverage that moves with an observable cycle more for heavy emitters. When fewer than 3 dealers quote the 10y point (40\% of cases), the provider fills it from the 7y quote.
 
 \textbf{Cross-section.} For each firm we average the last 24 months and estimate, with sector fixed effects and robust standard errors,
 \begin{equation}
@@ -87,17 +87,17 @@ where CI is in hundreds of tCO$_2$ per EUR m and $X_i$ holds leverage, log size,
 \end{equation}
 where $u_t$ is the EUA surprise, the residual of a regression of the EUA log change on the cycle variable and its own lag, scaled so that one unit is a 10\% move. Standard errors are clustered by month. We compare with the raw EUA change, which is polluted by the cycle.
 
-\section{Results}
+\section{Validation on simulated data}
 
 \begin{table}[t]
 \centering\small
-\caption{\textbf{Cross-section, equation (\ref{eq:cs}).} Coefficient on CI (bp per +100 tCO$_2$/EUR m), robust s.e.\ in parentheses. Controls and sector FE in all columns except the ``no sector FE'' row. ``All 10y'' keeps the interpolated 10y quotes. Relative effects are $\beta$ over the mean of clean firms; the CI is a firm bootstrap. $^{***}p<0.01$.}
+\caption{\textbf{Simulated cross-section, equation (\ref{eq:cs}).} Coefficient on CI (bp per +100 tCO$_2$/EUR m), robust s.e.\ in parentheses. Controls and sector FE in all columns except the ``no sector FE'' row. ``All 10y'' keeps the interpolated 10y quotes. Relative effects are $\beta$ over the mean of clean firms; the CI is a firm bootstrap. $^{***}p<0.01$.}
 \label{tab:cs}
 \input{tables/tab_cross_section.tex}
 \vspace{-6pt}
 \end{table}
 
-\textbf{Cross-section.} Table~\ref{tab:cs} shows that the design recovers the right sign in both worlds. In the drift world the slope coefficient is $+4.8$ bp ($t=4.4$) and in the jump world it is $-2.9$ bp ($t=-2.7$), while the 5y level coefficient is positive and similar in both (5.8 and 7.8 bp). An analyst who only looks at the 5y would conclude the same thing in both worlds. Tenor by tenor (Figure~\ref{fig:emp}a), the carbon coefficient goes from 0.7 to 10.5 bp in the drift world and from 11.2 down to 4.7 bp in the jump world, the two shapes of Figure~\ref{fig:theory}. In the drift world the relative slope effect (16\%) is twice the relative level effect (8\%), but with 200 firms the bootstrap interval of the difference, $[-2,16]$ points, still includes zero. The ratio is also lower than the theoretical 3.7, because noise and interpolation at 10y attenuate the slope. In the jump world the difference is clearly negative, $[-30,-14]$. Without sector fixed effects the drift slope coefficient is inflated from 4.8 to 5.4 by the sector confounder.
+Table~\ref{tab:cs} shows that the design recovers the right sign in both worlds: the slope coefficient is $+4.8$ bp ($t=4.4$) in the drift world and $-2.9$ bp ($t=-2.7$) in the jump world, while the 5y level coefficient is positive in both (5.8 and 7.8 bp). An analyst who only looks at the 5y would conclude the same thing in both worlds. Tenor by tenor (Figure~\ref{fig:emp}a), the coefficient goes from 0.7 to 10.5 bp in the drift world and from 11.2 down to 4.7 bp in the jump world. The relative slope effect (16\%) is twice the level effect (8\%) in the drift world, but the bootstrap interval of the difference still includes zero; in the jump world it is clearly negative. Dropping sector fixed effects inflates the drift slope from 4.8 to 5.4.
 
 \begin{figure}[t]
 \centering
@@ -108,35 +108,27 @@ where $u_t$ is the EUA surprise, the residual of a regression of the EUA log cha
 \vspace{-8pt}
 \end{figure}
 
-\textbf{Matched pairs.} Matching gives the same pictures (Figure~\ref{fig:emp}b): the gap grows from 2 to 14 bp in the drift world and peaks at 3y in the jump world. With only 68 pairs the slope difference is significant in the jump world ($-5.2$ bp, $t=-3.4$) but not in the drift world ($+1.9$ bp, $t=1.1$). Matching is easier to explain but costs a lot of power.
+Matched pairs give the same shapes (Figure~\ref{fig:emp}b) but with 68 pairs only the jump world is significant. In the panel, a 10\% EUA surprise steepens the drift-world curve of a firm with 100 more tCO$_2$/EUR m by 0.65 bp ($t=4.0$); the raw EUA change gives 0.49, biased down by the cycle, which is why we use surprises. Keeping provider-filled 10y quotes cuts the drift slope from 4.8 to 3.1 bp. Finally, a power analysis (200 simulations per point) shows the slope test needs about 90 issuers for 80\% power with clean 10y quotes and about 150 with noisy ones, against 65 for the 5y level test. Since the simulated data come from our own model, this section validates the tools, not the theory.
+
+\section{Results on real data}
 
 \begin{table}[t]
 \centering\small
-\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}
-\centering
-\caption{\textbf{Panel, equation (\ref{eq:panel}).} Coefficient on CI $\times$ shock, in bp per +100 tCO$_2$/EUR m and per 10\% EUA move. S.e.\ clustered by month.}
-\label{tab:panel}
-\input{tables/tab_panel.tex}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}
-\centering
-\includegraphics[width=\textwidth]{fig6_power.pdf}
-\vspace{-16pt}
-\captionof{figure}{\textbf{Power of the cross-section tests} (drift world, 200 simulations per point).}
-\label{fig:power}
-\end{minipage}
-\vspace{-8pt}
+\caption{\textbf{Real data, 2019--2025.} Cross-section (eq.~\ref{eq:cs}, average of 2024--2025, robust s.e.) and panel (eq.~\ref{eq:panel}, monthly changes, s.e.\ clustered by month). Coefficient on CI, in bp per +100 tCO$_2$/EUR m (and per 10\% EUA surprise for the panel). Last row: month fixed effects and CI $\times$ average market change in 5y level and slope. $^{*}p<0.1$, $^{**}p<0.05$.}
+\label{tab:real}
+\input{tables/tab_real.tex}
+\vspace{-6pt}
 \end{table}
 
-\textbf{Panel.} In the drift world a 10\% EUA surprise steepens the curve of a firm with 100 more tCO$_2$/EUR m by 0.65 bp ($t=4.0$, Table~\ref{tab:panel}). Using the raw EUA change instead gives 0.49: the cycle pushes EUA up while it also improves the balance sheet of heavy emitters, so the raw estimate is biased down by about 25\%. This is why surprises matter. In the jump world the slope does not react ($-0.01$), while the level reacts the same way in both worlds (0.37 and 0.38).
+\textbf{Sample.} We find a CDS for 96 of the 116 issuers; 90 have usable quotes and 80 have at least 12 months of 5y and 10y quotes over 2024--2025, of which 51 own EU ETS installations. RWE, Voestalpine, SSAB, Yara or Ryanair have no CDS history in Refinitiv, so some of the largest emitters are missing. Spreads look clean: the median is 58 bp at 5y and 101 bp at 10y, and 93\% of monthly curves slope up between 5y and 10y. The stale-quote filter flags only 1\% of 10y months, so liquidity plays no role here.
 
-\textbf{Liquidity.} When we keep the 10y quotes that are filled by the provider, the drift slope coefficient falls from 4.8 to 3.1 bp. In other words the filter raises it by 55\%. Since the long end of the curve is where the carbon signal lives, the share of interpolated quotes directly hides it. This is a simple and testable reason why studies can disagree on the maturity profile.
+\textbf{Cross-section: no carbon premium.} Neither the slope ($-0.99$ bp, s.e.\ 0.98) nor the 5y level ($-2.16$, s.e.\ 1.81) loads on carbon intensity (Table~\ref{tab:real}). Tenor by tenor the coefficient goes from $-0.1$ bp at 1y to $-3.8$ bp at 7y, never significant, and the 17 matched pairs tell the same story (slope difference $-7.0$ bp, $t=-1.8$). If anything the point estimates go against the drift prediction: heavy emitters trade slightly tighter, more so at the long end. With 80 firms we are below the 90 to 150 needed, so we cannot rule out an effect of the size of our calibration.
 
-\textbf{Power.} Figure~\ref{fig:power} shows that the slope test reaches 80\% power with about 90 issuers when 10y quotes are clean, and about 150 when the 10y noise is 15 bp. The 5y level test needs only about 65 issuers. So the 5y level is the easier way to show that carbon is priced, but only the slope says how. A universe of 150 to 200 European names, roughly iTraxx Main plus Crossover, is enough.
+\textbf{Panel: a slope response that fades.} When the EUA price jumps by surprise, the curve of heavy emitters steepens ($+0.65$, $t=1.7$) while their 5y level falls ($-1.15$, $t=-2.5$). This holds without UK issuers, with EU ETS emitters only and without utilities. Tenor by tenor the response is negative everywhere, strongest between 2y and 5y and much weaker at 1y and 10y. The sign of the slope effect is the one of the drift world. But EUA surprises fall in risk-on months (correlation $-0.46$ with the average change in 5y spreads) and heavy emitters are more cyclical. With month fixed effects and CI times the average market move, the slope effect drops to $+0.47$ ($t=1.5$) and the level effect to $-0.46$ ($t=-1.7$). Most of the level response is credit beta, not carbon.
 
-\section{Limits and next steps}
+\section{Conclusion and limits}
 
-The results above are a validation of the design, not evidence about real markets: the simulated data are built from our own model, so the drift world confirms it by construction. What the exercise does show is that the tests can tell the two worlds apart at a realistic sample size, and which choices matter (sector fixed effects, EUA surprises, the 10y liquidity filter). Three limits remain for the real data. (1) Without Markit dealer depth, illiquid 10y quotes are detected only through stale quotes. (2) The pass-through $\rho$ is not observed; it changes the size of the effect but not its sign or the slope/level ratio. (3) The EUTL only covers the EEA, so UK sites (BP, Shell, SSE) are missing since 2021, and plants are assigned to their current owner. The next step is to run \texttt{python main.py -{}-source real -{}-download} once the Refinitiv key is in place.
+The model gives a clear and testable prediction: if transition risk is a slow drain, it should show up in the slope of the CDS curve, and the slope is the only place where a gradual drain and an abrupt shock can be told apart. On 80 European issuers, the data do not confirm it. We find no robust carbon effect on CDS curves, neither in the slope nor in the 5y level; the slope reacts to carbon price news with the right sign, but weakly. So the honest answer to our question is not ``the wrong maturity'' but ``not clearly priced at all'', within the power of our sample. Four limits matter. (1) The sample misses several large emitters and is below the size our power analysis asks for. (2) Without dealer depth, illiquid 10y quotes are only detected through stale quotes. (3) The EUTL only covers the EEA, so UK sites are missing since 2021, and plants are assigned to their current owner. (4) Heavy emitters received free allowances over the period, which may offset the drain at short horizons; the phase-out of free allocation with the CBAM from 2026 is a natural test for future work.
 
 \vspace{-4pt}
 \small
