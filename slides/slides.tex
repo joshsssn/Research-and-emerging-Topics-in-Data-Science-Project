@@ -179,22 +179,52 @@ $\Delta$slope, EUA surprise & +0.65 & -0.01\\
 \end{frame}
 
 % ---------------------------------------------------------------- 8
+\begin{frame}{Real data: no robust carbon premium yet}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\includegraphics[width=\textwidth]{fig4_real.pdf}\\[-2pt]
+{\scriptsize\color{cgray} 80 EU issuers, 2019-2025: Refinitiv CDS, EUTL verified emissions, EEX auctions.}
+\end{column}
+\begin{column}{0.42\textwidth}
+\scriptsize
+\begin{tabular}{lrr}
+\toprule
+bp per 100 tCO$_2$/EURm & coef. & $t$\\
+\midrule
+Slope 5-10y (cross-section) & -0.99 & -1.0\\
+5y level (cross-section) & -2.16 & -1.2\\
+$\Delta$slope, EUA surprise & \textcolor{cblue}{\textbf{+0.65}} & 1.7\\
+\quad + credit beta control & +0.47 & 1.5\\
+$\Delta$level, EUA surprise & -1.15 & -2.5\\
+\quad + credit beta control & -0.46 & -1.7\\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{card}{corange}
+\small No carbon effect in the cross-section. Carbon news \textbf{steepens} heavy emitters' curves, as the drift world says, but weakly: most of it is credit beta.
+\end{card}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
 \begin{frame}{Value proposition for a quant researcher}
 \begin{columns}[T]
 \begin{column}{0.32\textwidth}
-\begin{card}[height=4.3cm]{cblue}
-\textbf{A new signal}\\[3pt]
-\small Carbon $\times$ curve slope is a factor nobody prices on the 5y. If markets are in the drift world but under-react at the illiquid long end, \alert{high-carbon steepeners} carry a premium.
+\begin{card}[height=5cm]{cblue}
+\textbf{A signal to watch}\\[3pt]
+\small Carbon $\times$ curve slope is a factor nobody tracks on the 5y. Today it is not priced: if the drift view wins (CBAM, end of free allowances), \alert{high-carbon steepeners} are cheap to own.
 \end{card}
 \end{column}
 \begin{column}{0.32\textwidth}
-\begin{card}[height=4.3cm]{corange}
+\begin{card}[height=5cm]{corange}
 \textbf{A falsifiable test}\\[3pt]
-\small A signed prediction made before seeing data, with a built-in placebo. The sign of the slope says if desks expect a slow drain or a shock, which drives hedging horizon and stress tests (NGFS).
+\small A signed prediction made before seeing data, with a built-in placebo, and an honest answer: on real data it says \textbf{not priced yet}. The sign of the slope says if desks expect a slow drain or a shock.
 \end{card}
 \end{column}
 \begin{column}{0.32\textwidth}
-\begin{card}[height=4.3cm]{cdark}
+\begin{card}[height=5cm]{cdark}
 \textbf{A ready pipeline}\\[3pt]
 \small One command from raw data to results; only the CDS need a licence. Modular code (model, data, analysis, figures), power analysis to size the universe, and every number reproducible from a fixed seed.
 \end{card}
@@ -202,20 +232,20 @@ $\Delta$slope, EUA surprise & +0.65 & -0.01\\
 \end{columns}
 \vspace{10pt}
 \begin{card}{corange}
-\centering In one sentence: we turn a structural credit model into a \textbf{testable, and possibly tradable, carbon factor on the CDS curve}.
+\centering In one sentence: a \textbf{testable carbon factor on the CDS curve}, run on real data, that the market does not price yet.
 \end{card}
 \end{frame}
 
-% ---------------------------------------------------------------- 9
+% ---------------------------------------------------------------- 10
 \begin{frame}{Next steps and takeaways}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \textbf{Roadmap}
 \begin{enumerate}\small
-\item Run on real data: 116 EU issuers, 2019-2025.
-\item Add Markit dealer depth for the 10y filter.
+\item Grow past 150 issuers (Markit, bond spreads).
+\item Add the missing big emitters (RWE, SSAB, Yara...).
 \item Link UK ETS sites and past owners of plants.
-\item Event windows around EU legislative dates.
+\item Use the CBAM phase-in (2026-2034) as a test.
 \item Backtest a carbon-slope curve trade.
 \end{enumerate}
 \end{column}
@@ -225,11 +255,11 @@ $\Delta$slope, EUA surprise & +0.65 & -0.01\\
 \begin{itemize}
 \item Transition risk should live in the \textbf{slope}, not the 5y level.
 \item Drift and jump give the same 5y effect but \textbf{opposite slopes}.
-\item Our test separates them with \textbf{$\sim$150 issuers}, if the 10y is cleaned.
+\item On 80 real issuers: \textbf{no robust carbon premium}, only a weak steepening on carbon news.
 \end{itemize}
 \end{block}
 \vspace{6pt}
-{\centering\color{cgray}\scriptsize Code and paper:\ \texttt{github.com/joshsssn/Research-and-}\ \texttt{emerging-Topics-in-Data-Science-Project}\par}
+{\centering\color{cgray}\scriptsize Code and paper:\\ \texttt{github.com/joshsssn/Research-and-}\\ \texttt{emerging-Topics-in-Data-Science-Project}\par}
 \end{column}
 \end{columns}
 \end{frame}
